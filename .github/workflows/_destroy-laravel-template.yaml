@@ -19,16 +19,6 @@ on:
         description: "S3 bucket for Laravel storage/blobs"
         required: true
         type: string
-      dsql_cluster_identifier:
-        description: "Amazon Aurora DSQL cluster identifier (leave empty if unused)"
-        required: false
-        type: string
-        default: ""
-      dsql_username:
-        description: "Amazon Aurora DSQL database username"
-        required: false
-        type: string
-        default: "admin"
       tag_service:
         description: "Service tag"
         required: false
@@ -102,8 +92,6 @@ jobs:
           TF_VAR_custom_domain_name: ${{ inputs.custom_domain_name }}
           TF_VAR_certificate_arn: ${{ inputs.certificate_arn }}
           TF_VAR_aws_bucket: ${{ inputs.aws_bucket }}
-          TF_VAR_dsql_cluster_identifier: ${{ inputs.dsql_cluster_identifier }}
-          TF_VAR_dsql_username: ${{ inputs.dsql_username }}
           TF_VAR_filename: "./laravel-app.zip"
         run: |
           STATE_KEY="${{ inputs.state_key }}"

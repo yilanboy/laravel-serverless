@@ -33,24 +33,6 @@ variable "lambda_memory_size" {
   default     = 1024
 }
 
-variable "dsql_cluster_endpoint" {
-  description = "PostgreSQL-compatible endpoint of the Amazon Aurora DSQL cluster (leave empty to skip DSQL env injection)"
-  type        = string
-  default     = ""
-}
-
-variable "dsql_cluster_arn" {
-  description = "ARN of the Amazon Aurora DSQL cluster (leave empty to skip DSQL IAM permissions)"
-  type        = string
-  default     = ""
-}
-
-variable "dsql_username" {
-  description = "Database username for Amazon Aurora DSQL"
-  type        = string
-  default     = "admin"
-}
-
 variable "log_retention_in_days" {
   description = "Number of days to retain CloudWatch log events"
   type        = number

@@ -15,7 +15,6 @@ jobs:
       custom_domain_name: ${{ vars.CMS_CUSTOM_DOMAIN_NAME }}
       certificate_arn: ${{ vars.CMS_CERTIFICATE_ARN }}
       aws_bucket: ${{ vars.CMS_AWS_BUCKET }}
-      dsql_cluster_identifier: ${{ vars.CMS_DSQL_CLUSTER_IDENTIFIER }}
       tag_service: ${{ vars.CMS_TAG_SERVICE }}
       tag_environment: ${{ vars.CMS_TAG_ENVIRONMENT }}
       tag_owner: ${{ vars.CMS_TAG_OWNER }}

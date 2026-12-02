@@ -34,18 +34,6 @@ on:
         type: string
         default: ""
 
-      dsql_cluster_identifier:
-        description: "Amazon Aurora DSQL cluster identifier (leave empty to disable DSQL integration)"
-        required: false
-        type: string
-        default: ""
-
-      dsql_username:
-        description: "Amazon Aurora DSQL database username"
-        required: false
-        type: string
-        default: "admin"
-
       tag_service:
         description: "Service tag"
         required: false
@@ -207,8 +195,6 @@ jobs:
           TF_VAR_custom_domain_name: ${{ inputs.custom_domain_name }}
           TF_VAR_certificate_arn: ${{ inputs.certificate_arn }}
           TF_VAR_aws_bucket: ${{ inputs.aws_bucket }}
-          TF_VAR_dsql_cluster_identifier: ${{ inputs.dsql_cluster_identifier }}
-          TF_VAR_dsql_username: ${{ inputs.dsql_username }}
           TF_VAR_extra_lambda_layer_arns: ${{ inputs.extra_lambda_layer_arns }}
           TF_VAR_filename: "./laravel-app.zip"
           TF_VAR_ssm_parameter_name: ${{ inputs.ssm_parameter_name }}

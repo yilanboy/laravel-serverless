@@ -121,25 +121,19 @@ data "aws_iam_policy_document" "lambda_execution" {
     effect = "Allow"
   }
 
-  dynamic "statement" {
-    for_each = var.dsql_cluster_arn != "" ? [1] : []
+  statement {
+    sid = "AllowDSQLAccess"
 
-    content {
-      sid = "AllowDSQLAccess"
+    actions = [
+      "dsql:DbConnectAdmin",
+      "dsql:DbConnect"
+    ]
 
-      actions = var.dsql_username == "admin" ? [
-        "dsql:DbConnectAdmin",
-        "dsql:DbConnect"
-        ] : [
-        "dsql:DbConnect"
-      ]
+    resources = [
+      "arn:${data.aws_partition.current.partition}:dsql:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:cluster/*"
+    ]
 
-      resources = [
-        var.dsql_cluster_arn
-      ]
-
-      effect = "Allow"
-    }
+    effect = "Allow"
   }
 }
 

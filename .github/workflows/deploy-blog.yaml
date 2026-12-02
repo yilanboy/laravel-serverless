@@ -17,7 +17,6 @@ jobs:
       certificate_arn: ${{ vars.BLOG_CERTIFICATE_ARN }}
       aws_bucket: ${{ vars.BLOG_AWS_BUCKET }}
       asset_bucket: ${{ vars.BLOG_ASSET_AWS_BUCKET }}
-      dsql_cluster_identifier: ${{ vars.BLOG_DSQL_CLUSTER_IDENTIFIER }}
       tag_service: ${{ vars.BLOG_TAG_SERVICE }}
       tag_environment: ${{ vars.BLOG_TAG_ENVIRONMENT }}
       tag_owner: ${{ vars.BLOG_TAG_OWNER }}

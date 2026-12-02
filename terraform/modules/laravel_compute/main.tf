@@ -1,12 +1,4 @@
 locals {
-  dsql_env_vars = var.dsql_cluster_endpoint != "" ? {
-    DB_CONNECTION = "dsql"
-    DB_HOST       = var.dsql_cluster_endpoint
-    DB_PORT       = "5432"
-    DB_DATABASE   = "postgres"
-    DB_USERNAME   = var.dsql_username
-  } : {}
-
   common_env_vars = merge(
     var.laravel_env_vars,
     {
@@ -16,8 +8,7 @@ locals {
       DYNAMODB_CACHE_TABLE = var.dynamodb_table_name
       QUEUE_CONNECTION     = "sqs"
       SQS_QUEUE            = var.sqs_queue_url
-    },
-    local.dsql_env_vars
+    }
   )
 }
 

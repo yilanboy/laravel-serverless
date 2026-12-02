@@ -59,21 +59,6 @@ variable "lambda_memory_size" {
 }
 
 #
-# Aurora DSQL settings
-#
-variable "dsql_cluster_identifier" {
-  description = "Identifier of an existing Amazon Aurora DSQL cluster (leave empty to disable DSQL integration)"
-  type        = string
-  default     = ""
-}
-
-variable "dsql_username" {
-  description = "Database username for Amazon Aurora DSQL ('admin' grants dsql:DbConnectAdmin; custom roles grant dsql:DbConnect)"
-  type        = string
-  default     = "admin"
-}
-
-#
 # api gateway settings
 #
 variable "certificate_arn" {

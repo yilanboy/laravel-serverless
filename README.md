@@ -15,16 +15,13 @@ flowchart TD
     Domain --> API["API Gateway v2 - HTTP API"]
     API --> Web["Web Lambda - Octane (No VPC)"]
 
-    Web --> DSQL[("Amazon Aurora DSQL - PostgreSQL")]
     Web --> Cache["DynamoDB Cache"]
     Web --> Storage["S3 Static Assets and Storage"]
     Web --> Queue["SQS Queue"]
     Queue --> Worker["Jobs Worker Lambda (No VPC)"]
-    Worker --> DSQL
     Worker --> DLQ["Dead Letter Queue"]
 
     Schedule["CloudWatch Events Schedule"] --> Artisan["Artisan Lambda (No VPC)"]
-    Artisan --> DSQL
 ```
 
 ### Lambda Functions
@@ -44,8 +41,7 @@ flowchart TD
 | **DynamoDB**              | Laravel cache driver (with TTL auto-expiration) |
 | **SQS**                   | Laravel queue driver with Dead Letter Queue     |
 | **CloudWatch Logs**       | Log group per Lambda (1-day retention)          |
-| **S3**                    | Static assets (CSS/JS) and file storage                  |
-| **Amazon Aurora DSQL**    | Serverless PostgreSQL-compatible database (IAM auth)     |
+| **S3**                    | Static assets (CSS/JS) and file storage         |
 
 ## File Structure
 
@@ -124,7 +120,7 @@ Create `environment-variables.json` with your Laravel environment variables:
 }
 ```
 
-> `ASSET_URL` must point to the S3 bucket URL where static assets are hosted, since Lambda cannot serve static files directly. Database variables (`DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`) are automatically injected by Terraform when `dsql_cluster_identifier` is configured.
+> `ASSET_URL` must point to the S3 bucket URL where static assets are hosted, since Lambda cannot serve static files directly. Database variables (such as `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`) are managed directly in your application's SSM Parameter Store JSON.
 
 ### 3. Create Terraform Configuration Files
 
@@ -141,10 +137,6 @@ Create `terraform.tfvars`:
 
 ```hcl
 app_name = "my-laravel-app"
-
-# Aurora DSQL settings (optional — leave empty to manage DB env vars manually)
-dsql_cluster_identifier = "abcde1f234ghijklmnop5qr6st"
-dsql_username           = "admin"
 
 # API Gateway — uses a TLS certificate from AWS ACM
 certificate_arn    = "arn:aws:acm:us-west-2:123456789:certificate/xxx-xxx"
@@ -233,7 +225,6 @@ jobs:
       certificate_arn: ${{ vars.NEW_APP_CERTIFICATE_ARN }}
       aws_bucket: ${{ vars.NEW_APP_AWS_BUCKET }}
       asset_bucket: ${{ vars.NEW_APP_ASSET_AWS_BUCKET }} # Optional: skip if no static sync
-      dsql_cluster_identifier: ${{ vars.NEW_APP_DSQL_CLUSTER_IDENTIFIER }}
       extra_artisan_pre_build: "" # Optional extra commands, e.g. "php artisan migrate --force"
       ssm_parameter_name: "/your-app/env" # AWS SSM Parameter Store path containing JSON env vars
 ```
@@ -248,11 +239,12 @@ These workflows use the reusable template `_destroy-laravel-template.yaml` to ru
 
 ## Amazon Aurora DSQL Setup
 
-Aurora DSQL is managed in its own standalone Terraform project (`../dsql`) so multiple applications (such as Blog and CMS) can share the same cluster independently of each app's lifecycle.
+Aurora DSQL is managed independently in its own Terraform project (`../dsql`), so this project does not bind any specific DSQL cluster identifier.
 
 1. **Provision the cluster** from `../dsql` (`terraform init && terraform apply`).
-2. **Pass the cluster identifier** to each Laravel app via `dsql_cluster_identifier` (e.g., `BLOG_DSQL_CLUSTER_IDENTIFIER` / `CMS_DSQL_CLUSTER_IDENTIFIER` repository variables). Terraform automatically derives the endpoint (`<id>.dsql.<region>.on.aws`), injects `DB_*` environment variables, and grants least-privilege `dsql:DbConnectAdmin` / `dsql:DbConnect` IAM permissions scoped to that cluster ARN.
-3. **Configure Laravel** with [`bref/laravel-dsql`](https://bref.sh/docs/environment/database-dsql) (`composer require bref/laravel-dsql`) so Laravel authenticates via AWS IAM tokens without static passwords.
+2. **Configure IAM permissions**: Terraform automatically grants the Lambda execution role wildcard `dsql:DbConnectAdmin` and `dsql:DbConnect` permissions (`arn:<partition>:dsql:<region>:<account_id>:cluster/*`) without requiring cluster-specific variables.
+3. **Configure DB environment variables in SSM Parameter Store**: Add `DB_CONNECTION=dsql`, `DB_HOST=<id>.dsql.<region>.on.aws`, `DB_PORT=5432`, `DB_DATABASE=postgres`, and `DB_USERNAME=admin` directly into your application's SSM parameter JSON.
+4. **Configure Laravel** with [`bref/laravel-dsql`](https://bref.sh/docs/environment/database-dsql) (`composer require bref/laravel-dsql`) so Laravel authenticates via AWS IAM tokens without static passwords.
 
 ## Environment Variables
 
@@ -280,11 +272,6 @@ The following environment variables are automatically injected by Terraform into
 | ---------------------------------- | ---------------------------------------------- | ------ |
 | `DYNAMODB_CACHE_TABLE`             | DynamoDB cache table name                                    | All    |
 | `SQS_QUEUE`                        | SQS queue URL                                                | All    |
-| `DB_CONNECTION`                    | Set to `dsql` when `dsql_cluster_identifier` is set          | All    |
-| `DB_HOST`                          | Aurora DSQL cluster endpoint (`<id>.dsql.<region>.on.aws`)   | All    |
-| `DB_PORT`                          | PostgreSQL port (`5432`)                                     | All    |
-| `DB_DATABASE`                      | Default Aurora DSQL database (`postgres`)                    | All    |
-| `DB_USERNAME`                      | Aurora DSQL role (`admin` by default)                        | All    |
 | `BREF_LOOP_MAX`                    | Max requests per instance before restart (250)               | Web    |
 | `OCTANE_PERSIST_DATABASE_SESSIONS` | Persist database connections across requests                 | Web    |
 | `LOG_CHANNEL`                      | Log channel (stderr)                                         | All    |
