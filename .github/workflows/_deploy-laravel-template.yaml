@@ -134,6 +134,9 @@ jobs:
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
 
       - name: Package Laravel Application
         run: |
@@ -205,6 +208,7 @@ jobs:
           fi
 
           terraform init \
+            -lockfile=readonly \
             -backend-config="bucket=${{ inputs.state_bucket }}" \
             -backend-config="key=${STATE_KEY}" \
             -backend-config="region=${{ inputs.aws_region }}" \

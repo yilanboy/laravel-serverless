@@ -1,7 +1,6 @@
 .idea/
 .vscode/
 .terraform/
-.terraform.lock.hcl
 terraform.tfvars
 terraform.config
 *.zip
