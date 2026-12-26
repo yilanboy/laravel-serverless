@@ -24,9 +24,10 @@ on:
         type: string
 
       aws_bucket:
-        description: "S3 bucket for Laravel storage/blobs"
-        required: true
+        description: "S3 bucket for Laravel storage/blobs (leave empty to skip S3 IAM access)"
+        required: false
         type: string
+        default: ""
 
       asset_bucket:
         description: "S3 bucket for public static assets (leave empty to skip asset sync)"

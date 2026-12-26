@@ -5,6 +5,7 @@ data "aws_region" "current" {}
 data "aws_partition" "current" {}
 
 data "aws_s3_bucket" "main" {
+  count  = var.aws_bucket != "" ? 1 : 0
   bucket = var.aws_bucket
 }
 

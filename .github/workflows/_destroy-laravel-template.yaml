@@ -16,9 +16,10 @@ on:
         required: true
         type: string
       aws_bucket:
-        description: "S3 bucket for Laravel storage/blobs"
-        required: true
+        description: "S3 bucket for Laravel storage/blobs (leave empty to skip S3 IAM access)"
+        required: false
         type: string
+        default: ""
       tag_service:
         description: "Service tag"
         required: false

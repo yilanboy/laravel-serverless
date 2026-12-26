@@ -67,20 +67,24 @@ data "aws_iam_policy_document" "lambda_execution" {
     effect = "Allow"
   }
 
-  statement {
-    sid = "AllowS3Access"
+  dynamic "statement" {
+    for_each = var.aws_bucket_arn != "" ? [1] : []
 
-    actions = [
-      "s3:GetObject",
-      "s3:PutObject",
-      "s3:DeleteObject"
-    ]
+    content {
+      sid = "AllowS3Access"
 
-    resources = [
-      "${var.aws_bucket_arn}/*"
-    ]
+      actions = [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ]
 
-    effect = "Allow"
+      resources = [
+        "${var.aws_bucket_arn}/*"
+      ]
+
+      effect = "Allow"
+    }
   }
 
   statement {

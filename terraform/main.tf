@@ -37,7 +37,7 @@ module "compute" {
   dynamodb_table_arn  = module.cache.table_arn
   sqs_queue_url       = module.queue.jobs_queue_url
   sqs_queue_arn       = module.queue.jobs_queue_arn
-  aws_bucket_arn      = data.aws_s3_bucket.main.arn
+  aws_bucket_arn      = var.aws_bucket != "" ? data.aws_s3_bucket.main[0].arn : ""
 
   laravel_env_vars = local.resolved_laravel_env_vars
 }

@@ -60,8 +60,9 @@ variable "sqs_queue_arn" {
 }
 
 variable "aws_bucket_arn" {
-  description = "ARN of the S3 bucket for application files"
+  description = "ARN of the S3 bucket for application files (empty to omit S3 IAM permissions)"
   type        = string
+  default     = ""
 }
 
 variable "laravel_env_vars" {

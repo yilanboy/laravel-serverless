@@ -15,11 +15,10 @@ jobs:
       github_repo_url: ${{ vars.CMS_APP_GITHUB_URL }}
       custom_domain_name: ${{ vars.CMS_CUSTOM_DOMAIN_NAME }}
       certificate_arn: ${{ vars.CMS_CERTIFICATE_ARN }}
-      aws_bucket: ${{ vars.CMS_AWS_BUCKET }}
       asset_bucket: ${{ vars.CMS_ASSET_AWS_BUCKET }}
       tag_service: ${{ vars.CMS_TAG_SERVICE }}
       tag_environment: ${{ vars.CMS_TAG_ENVIRONMENT }}
       tag_owner: ${{ vars.CMS_TAG_OWNER }}
-      extra_artisan_pre_build: "php artisan migrate --force && php artisan wayfinder:generate && php artisan optimize:clear"
+      extra_artisan_pre_build: "php artisan wayfinder:generate && php artisan optimize:clear"
       ssm_parameter_name: "/cms.docfunc/env"
       state_key: "us-west-2-blog-cms-serverless.tfstate"

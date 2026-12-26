@@ -104,8 +104,9 @@ variable "ssm_parameter_name" {
 # S3 settings
 #
 variable "aws_bucket" {
-  description = "The name of the S3 bucket to store the Laravel application files."
+  description = "The name of the S3 bucket to store the Laravel application files (leave empty to skip S3 bucket IAM access)."
   type        = string
+  default     = ""
 }
 
 #
