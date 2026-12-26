@@ -19,6 +19,6 @@ jobs:
       tag_service: ${{ vars.CMS_TAG_SERVICE }}
       tag_environment: ${{ vars.CMS_TAG_ENVIRONMENT }}
       tag_owner: ${{ vars.CMS_TAG_OWNER }}
-      extra_artisan_pre_build: "php artisan wayfinder:generate && php artisan optimize:clear"
+      extra_artisan_pre_build: "php artisan wayfinder:generate"
       ssm_parameter_name: "/cms.docfunc/env"
       state_key: "us-west-2-blog-cms-serverless.tfstate"
